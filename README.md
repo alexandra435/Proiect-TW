@@ -27,6 +27,8 @@ Proiect-TW/
     │   └── database.js         # Wrapper AppDatabase peste node:sqlite (WAL + tranzacții)
     ├── domain/
     │   └── validation.js       # ValidationError, AppError și validatoare input/produs
+    └── http/
+        └── router.js           # Router HTTP (:id, :productId), sendJson și handleRouteError
 ```
 
 ## Comenzi de bază
