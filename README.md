@@ -25,6 +25,8 @@ Proiect-TW/
     ├── db/
     │   ├── schema.js           # Schema celor 10 tabele SQLite + indecși
     │   └── database.js         # Wrapper AppDatabase peste node:sqlite (WAL + tranzacții)
+    ├── domain/
+    │   └── validation.js       # ValidationError, AppError și validatoare input/produs
 ```
 
 ## Comenzi de bază
