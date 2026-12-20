@@ -11,7 +11,7 @@ Repository-ul echipei **Full Stack Bakers** (**Alexandra**, **Alexia**, **Maria*
 - Plan de împărțire a task-urilor: [`PLAN_IMPARTIRE_TASKURI.md`](./PLAN_IMPARTIRE_TASKURI.md)
 - Specificația `[M1]`: [`docs/M1-specification.md`](./docs/M1-specification.md)
 
-## Structură curentă (`[M1]` + Fundație DB `[M2]`)
+## Structură curentă (**Etapa 1 — Fundație Alexandra**)
 
 ```text
 Proiect-TW/
@@ -21,10 +21,10 @@ Proiect-TW/
 ├── docs/
 │   └── M1-specification.md
 └── src/
-    ├── config.js          # Configurație aplicație & parametri EXT
-    └── db/
-        ├── schema.js      # Schema celor 10 tabele SQLite + indecși
-        └── database.js    # Wrapper AppDatabase peste node:sqlite (WAL + tranzacții)
+    ├── config.js               # Configurație aplicație & parametri EXT
+    ├── db/
+    │   ├── schema.js           # Schema celor 10 tabele SQLite + indecși
+    │   └── database.js         # Wrapper AppDatabase peste node:sqlite (WAL + tranzacții)
 ```
 
 ## Comenzi de bază
