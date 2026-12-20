@@ -1,24 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AppDatabase } from '../src/db/database.js';
-import { ORDER_STATES, InvalidStateTransitionError, canTransition } from '../src/domain/order-state-machine.js';
+import {
+  ORDER_STATES,
+  InvalidStateTransitionError,
+  canTransition,
+} from '../src/domain/order-state-machine.js';
 import { evaluateCancellationPolicy } from '../src/domain/cancellation-policy.js';
 import { OrderService, signWebhookPayload } from '../src/services/order-service.js';
 
 function createSeededDb() {
   const db = new AppDatabase(':memory:');
   db.prepare(`INSERT INTO users (email, password_hash, full_name, role) VALUES (?, ?, ?, ?)`).run(
-    'client@test.local', 'hash', 'Client Test', 'customer',
+    'client@test.local',
+    'hash',
+    'Client Test',
+    'customer',
   );
   const customerId = db.prepare('SELECT id FROM users WHERE email = ?').get('client@test.local').id;
 
   db.prepare(`INSERT INTO users (email, password_hash, full_name, role) VALUES (?, ?, ?, ?)`).run(
-    'seller@test.local', 'hash', 'Seller Test', 'seller',
+    'seller@test.local',
+    'hash',
+    'Seller Test',
+    'seller',
   );
   const sellerId = db.prepare('SELECT id FROM users WHERE email = ?').get('seller@test.local').id;
 
   db.prepare(`INSERT INTO categories (slug, name, description) VALUES (?, ?, ?)`).run(
-    'cat-1', 'Categoria 1', '',
+    'cat-1',
+    'Categoria 1',
+    '',
   );
   const catId = db.prepare('SELECT id FROM categories WHERE slug = ?').get('cat-1').id;
 
@@ -30,7 +42,7 @@ function createSeededDb() {
   return { db, customerId, sellerId };
 }
 
-test('STA: tranziții valide și respingere tranziții ilegale (409)', () => {
+test('STA: tranziții valide și respingere tranziții ilegale (409)', async () => {
   assert.equal(canTransition(ORDER_STATES.CREATED, ORDER_STATES.STOCK_RESERVED), true);
   assert.equal(canTransition(ORDER_STATES.DELIVERED, ORDER_STATES.CANCELLED), false);
   assert.equal(canTransition(ORDER_STATES.CANCELLED, ORDER_STATES.CONFIRMED), false);
@@ -39,11 +51,15 @@ test('STA: tranziții valide și respingere tranziții ilegale (409)', () => {
   const service = new OrderService(db, { webhookSecret: 'secret-test' }, null);
   const actor = { id: customerId, role: 'customer' };
 
-  const { order } = awaitOrSync(() => service.createOrder(actor, {
-    shippingAddress: 'Str. Exemplu 10, București',
-    items: [{ productId: 1, quantity: 2 }],
-    autoDispatch: false,
-  }));
+  const { order } = await service.createOrder(
+    actor,
+    {
+      shippingAddress: 'Str. Exemplu 10, București',
+      items: [{ productId: 1, quantity: 2 }],
+      autoDispatch: false,
+    },
+    'idem-key-valid-1',
+  );
 
   assert.equal(order.status, ORDER_STATES.STOCK_RESERVED);
   assert.equal(db.prepare('SELECT stock FROM products WHERE id = 1').get().stock, 8);
@@ -60,16 +76,24 @@ test('STA: Idempotency-Key la creare comandă și anulare idempotentă (100% / 9
   const service = new OrderService(db, { webhookSecret: 'secret-test' }, null);
   const actor = { id: customerId, role: 'customer' };
 
-  const r1 = await service.createOrder(actor, {
-    shippingAddress: 'Str. Exemplu 10, București',
-    items: [{ productId: 1, quantity: 1 }],
-    autoDispatch: false,
-  }, 'idem-key-1');
-  const r2 = await service.createOrder(actor, {
-    shippingAddress: 'Str. Exemplu 10, București',
-    items: [{ productId: 1, quantity: 1 }],
-    autoDispatch: false,
-  }, 'idem-key-1');
+  const r1 = await service.createOrder(
+    actor,
+    {
+      shippingAddress: 'Str. Exemplu 10, București',
+      items: [{ productId: 1, quantity: 1 }],
+      autoDispatch: false,
+    },
+    'idem-key-1',
+  );
+  const r2 = await service.createOrder(
+    actor,
+    {
+      shippingAddress: 'Str. Exemplu 10, București',
+      items: [{ productId: 1, quantity: 1 }],
+      autoDispatch: false,
+    },
+    'idem-key-1',
+  );
 
   assert.equal(r1.order.id, r2.order.id);
   assert.equal(r2.idempotentReplay, true);
@@ -94,11 +118,15 @@ test('STA: webhook HMAC + deduplicare callback-uri duplicate (3x)', async () => 
   const service = new OrderService(db, { webhookSecret: secret }, null);
   const actor = { id: customerId, role: 'customer' };
 
-  const { order } = await service.createOrder(actor, {
-    shippingAddress: 'Str. Exemplu 10, București',
-    items: [{ productId: 1, quantity: 1 }],
-    autoDispatch: false,
-  }, 'idem-key-cb');
+  const { order } = await service.createOrder(
+    actor,
+    {
+      shippingAddress: 'Str. Exemplu 10, București',
+      items: [{ productId: 1, quantity: 1 }],
+      autoDispatch: false,
+    },
+    'idem-key-cb',
+  );
 
   service.transitionOrder(order.id, ORDER_STATES.DISPATCH_PENDING, { id: 1, role: 'admin' });
 
@@ -121,7 +149,3 @@ test('STA: webhook HMAC + deduplicare callback-uri duplicate (3x)', async () => 
   assert.equal(third.order.status, ORDER_STATES.CONFIRMED);
   db.close();
 });
-
-async function awaitOrSync(fn) {
-  return await fn();
-}
