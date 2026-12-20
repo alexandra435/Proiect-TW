@@ -141,11 +141,11 @@ Proiectul folosește **Node.js nativ (>= 22.13, recomandat v24.x)** cu modulele 
 
 ### 3.2 Inițializarea proiectului de la 0 în Repository (`[M1]` — face **Alexandra** prima)
 
-Presupunem că aveți deja un repository gol pe GitHub / GitLab (`<URL_REPO>`):
+Presupunem că aveți deja un repository gol pe GitHub / GitLab (`https://github.com/alexandra435/Proiect-TW`):
 
 ```powershell
 # 1. Clonează repository-ul gol
-git clone <URL_REPO> tema6-marketplace-orders
+git clone https://github.com/alexandra435/Proiect-TW
 cd tema6-marketplace-orders
 
 # 2. Deschide mediul de lucru în VS Code
