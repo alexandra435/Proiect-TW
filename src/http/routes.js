@@ -81,11 +81,11 @@ export function registerRoutes(
   // Orders
   router.get('/api/orders', (ctx) => {
     const actor = auth(ctx, ['customer', 'seller', 'admin']);
-    sendJson(ctx.res, 200, orderService.listOrders(actor, ctx.query));
+    sendJson(ctx.res, 200, orderService.listOrders(ctx.query, actor));
   });
   router.get('/api/orders/:id', (ctx) => {
     const actor = auth(ctx, ['customer', 'seller', 'admin']);
-    const result = orderService.getOrderById(actor, ctx.params.id);
+    const result = orderService.getOrderById(ctx.params.id, actor);
     sendJson(ctx.res, 200, result?.order ? result : { order: result });
   });
   router.post('/api/orders', async (ctx) => {
@@ -100,21 +100,25 @@ export function registerRoutes(
   });
   router.post('/api/orders/:id/dispatch', async (ctx) => {
     const actor = auth(ctx, ['seller', 'admin']);
-    sendJson(ctx.res, 200, await orderService.dispatchOrder(actor, ctx.params.id));
+    sendJson(ctx.res, 200, await orderService.dispatchOrder(ctx.params.id, actor));
   });
   router.post('/api/orders/:id/transition', (ctx) => {
     const actor = auth(ctx, ['seller', 'admin']);
-    sendJson(ctx.res, 200, orderService.transitionOrder(actor, ctx.params.id, ctx.body));
+    sendJson(
+      ctx.res,
+      200,
+      orderService.transitionOrder(ctx.params.id, ctx.body?.targetState ?? ctx.body?.status, actor, ctx.body?.reason),
+    );
   });
   router.post('/api/orders/:id/cancel', (ctx) => {
     const actor = auth(ctx, ['customer', 'admin']);
-    sendJson(ctx.res, 200, orderService.cancelOrder(actor, ctx.params.id, ctx.body));
+    sendJson(ctx.res, 200, orderService.cancelOrder(ctx.params.id, actor, ctx.body?.reason));
   });
 
   // Webhook
   router.post('/api/webhooks/delivery', (ctx) => {
     const signature = String(ctx.headers['x-webhook-signature'] ?? '');
-    sendJson(ctx.res, 200, orderService.handleDeliveryCallback({ rawBody: ctx.rawBody, payload: ctx.body, signature }));
+    sendJson(ctx.res, 200, orderService.handleDeliveryCallback(ctx.rawBody, signature, ctx.body));
   });
 
   // Admin & EXT/STA Lab
