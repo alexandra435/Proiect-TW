@@ -21,6 +21,7 @@ node --test tests/*.test.js
 # Scripturi M3 (coverage, verificare pachete, load test)
 node scripts/run-coverage.js
 node scripts/verify-packages.js
+node scripts/load-test.js
 ```
 ### Conturi demo (parolă: `demo1234`)
 
@@ -31,6 +32,7 @@ node scripts/verify-packages.js
 ## Rezultate rapoarte (`[M3]`)
 
 - **Teste & Coverage:** `15/15` teste PASS, **`85.14%` linii / `87.23%` funcții** → [`reports/coverage-report.txt`](./reports/coverage-report.txt), [`reports/coverage-summary.json`](./reports/coverage-summary.json)
+- **Verificare pachete (`EXT` + `STA` + `RBAC`):** **`7/7` PASS** → [`reports/package-verification-report.json`](./reports/package-verification-report.json)
 ## Documentație & Fișiere principale
 
 - Plan task-uri: [`PLAN_IMPARTIRE_TASKURI.md`](./PLAN_IMPARTIRE_TASKURI.md)
