@@ -1,0 +1,60 @@
+▶ API E2E Flows (M2 — Maria)
+  ✔ populeaza baza de date cu exact 520 produse si 120 comenzi prin seed (115.9566ms)
+  ✔ filtreaza, cauta, sorteaza si pagineaza catalogul de produse (75.8961ms)
+  ✔ parcurge fluxul complet E2E: publicare produs -> cos -> comanda -> callback duplicate -> DELIVERED (333.0514ms)
+  ✔ aplica politica de anulare: 90% rambursare in CONFIRMED si HTTP 409 dupa SHIPPED (295.2659ms)
+✔ API E2E Flows (M2 — Maria) (822.2405ms)
+✔ EXT: retry pe 429/flaky și oprire strictă la 4 încercări pe 500 persistent -> DISPATCH_FAILED (86.9988ms)
+✔ EXT: recuperare pe flaky_429 și respingere semnătură HMAC invalidă (401) (7.4588ms)
+▶ RBAC, Autentificare si Validari (M2)
+  ✔ 401 pentru cereri neautentificate, token JWT invalid/expirat si credentiale gresite (219.049ms)
+  ✔ inregistrare: blocheaza rolul admin (403), respinge email duplicat (409) si permite customer/seller (201) (143.4837ms)
+  ✔ 403 pentru customer pe toate rutele privilegiate de seller si admin (136.5118ms)
+  ✔ izolare intre vanzatori (seller2 vs produs seller1 -> 403) si separare roluri seller/admin (200.3162ms)
+  ✔ validare payload (400) si resurse inexistente (404) (214.193ms)
+  ✔ stoc insuficient (409 INSUFFICIENT_STOCK) si constrangeri DB / rollback atomic de tranzactii (86.5402ms)
+✔ RBAC, Autentificare si Validari (M2) (1278.8006ms)
+✔ STA: tranziții valide și respingere tranziții ilegale (409) (7.38ms)
+✔ STA: Idempotency-Key la creare comandă și anulare idempotentă (100% / 90%) (5.7119ms)
+✔ STA: webhook HMAC + deduplicare callback-uri duplicate (3x) (8.111ms)
+ℹ tests 15
+ℹ suites 2
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1528.4703
+ℹ start of coverage report
+ℹ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ file                          | line % | branch % | funcs % | uncovered lines
+ℹ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ scripts                       |        |          |         | 
+ℹ  seed.js                      |  90.60 |    92.42 |  100.00 | 83-90 97-110 333 342-351
+ℹ src                           |        |          |         | 
+ℹ  app.js                       |  71.92 |    63.33 |   66.67 | 37-46 64-68 71-101 140-143 151-152 175 177-180
+ℹ  config.js                    | 100.00 |    14.29 |  100.00 | 
+ℹ  db                           |        |          |         | 
+ℹ   database.js                 |  87.23 |    75.00 |   80.00 | 11-12 17-18 29-30
+ℹ   schema.js                   | 100.00 |   100.00 |  100.00 | 
+ℹ  domain                       |        |          |         | 
+ℹ   cancellation-policy.js      | 100.00 |    71.43 |  100.00 | 
+ℹ   order-state-machine.js      |  95.79 |    80.00 |   75.00 | 65-66 69-70
+ℹ   validation.js               |  91.49 |    87.50 |  100.00 | 27-28 57-58 67-68 86-87
+ℹ  http                         |        |          |         | 
+ℹ   router.js                   |  89.52 |    75.00 |  100.00 | 77-78 93 96-98 100-104
+ℹ   routes.js                   |  94.70 |    75.56 |   90.00 | 29 73-74 77-78 141-143
+ℹ  services                     |        |          |         | 
+ℹ   auth-service.js             |  88.52 |    67.92 |   92.31 | 28-29 34-35 88-89 106-107 128-129 156-157 174-182
+ℹ   cart-service.js             |  85.44 |    91.67 |   75.00 | 63-64 88-96 99-102
+ℹ   catalog-service.js          |  84.67 |    57.14 |  100.00 | 61-62 98-101 104-109 112-117 195-196 228-229 238-244 250-252 254-256 258-260 270-272 274-276
+ℹ   external-supplier-client.js |  73.07 |    55.93 |   88.24 | 14-18 75-78 96-98 164-178 194-195 232-234 245-275 293-294 299-309 312-322
+ℹ   order-service.js            |  81.66 |    64.38 |   90.00 | 56-57 60-61 64-70 96-140 144-145 183-184 198-199 235-241 304-305 323-324 399-400 413-414 424-425 434-435 445-446 477-483 522-523 526-527 563-564 608-626
+ℹ  simulator                    |        |          |         | 
+ℹ   app.js                      |  80.50 |    49.15 |   78.95 | 34-35 48-50 124-125 128-129 147 149-151 156-160 170-171 188-189 191-192 194-195 209-211 225-232 234-239 241-249 252-255 292-293 306-310
+ℹ tests                         |        |          |         | 
+ℹ  helpers.js                   |  89.55 |    65.96 |   80.00 | 66 87-88 114-115 118-122 168-169 179-182 213-219
+ℹ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ all files                     |  85.14 |    67.87 |   87.23 | 
+ℹ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ℹ end of coverage report

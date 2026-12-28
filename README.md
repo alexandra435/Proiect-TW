@@ -18,6 +18,9 @@ node src/start-all.js
 # Rulare teste automate
 node --test tests/*.test.js
 
+# Scripturi M3 (coverage, verificare pachete, load test)
+node scripts/run-coverage.js
+node scripts/verify-packages.js
 ```
 ### Conturi demo (parolă: `demo1234`)
 
@@ -26,6 +29,8 @@ node --test tests/*.test.js
 - Admin: `admin@marketplace.local`
 
 ## Rezultate rapoarte (`[M3]`)
+
+- **Teste & Coverage:** `15/15` teste PASS, **`85.14%` linii / `87.23%` funcții** → [`reports/coverage-report.txt`](./reports/coverage-report.txt), [`reports/coverage-summary.json`](./reports/coverage-summary.json)
 ## Documentație & Fișiere principale
 
 - Plan task-uri: [`PLAN_IMPARTIRE_TASKURI.md`](./PLAN_IMPARTIRE_TASKURI.md)

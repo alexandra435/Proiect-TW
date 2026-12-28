@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-12-28T15:22:25.952Z",
+  "nodeVersion": "v24.20.0",
+  "exitCode": 0,
+  "tests": {
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "durationMs": 1528.4703
+  },
+  "coverage": {
+    "linesPct": 85.14,
+    "branchesPct": 67.87,
+    "functionsPct": 87.23
+  }
+}
