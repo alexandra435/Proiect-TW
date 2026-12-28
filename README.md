@@ -1,44 +1,34 @@
 # Proiect-TW — Marketplace și Gestiunea Comenzilor (Tema 6)
 
-Repository-ul echipei **Full Stack Bakers** (**Alexandra**, **Alexia**, **Maria**) pentru Tema 6 — Tehnologii Web (`EXT` + `STA`).
+Proiectul echipei **Full Stack Bakers** (**Alexandra**, **Alexia**, **Maria**) pentru Tema 6 — Tehnologii Web (`EXT` + `STA` + anulare cu rambursare simulată).
 
 ## Cerințe
 
-- **Node.js `>= 22.13.0`** (folosește module native ESM: `node:sqlite`, `node:http`, `node:crypto`, `node:test`, fără `npm install`).
-
-## Documentație & Plan
-
-- Plan de împărțire a task-urilor: [`PLAN_IMPARTIRE_TASKURI.md`](./PLAN_IMPARTIRE_TASKURI.md)
-- Specificația `[M1]`: [`docs/M1-specification.md`](./docs/M1-specification.md)
-
-## Structură curentă (**Etapa 1 — Fundație Alexandra**)
-
-```text
-Proiect-TW/
-├── .gitignore
-├── package.json
-├── README.md
-├── docs/
-│   └── M1-specification.md
-└── src/
-    ├── config.js               # Configurație aplicație & parametri EXT
-    ├── db/
-    │   ├── schema.js           # Schema celor 10 tabele SQLite + indecși
-    │   └── database.js         # Wrapper AppDatabase peste node:sqlite (WAL + tranzacții)
-    ├── domain/
-    │   └── validation.js       # ValidationError, AppError și validatoare input/produs
-    └── http/
-        └── router.js           # Router HTTP (:id, :productId), sendJson și handleRouteError
-```
+- **Node.js `>= 22.13.0`** (folosește doar module native: `node:sqlite`, `node:http`, `node:crypto`, `node:test`, fără `npm install`).
 
 ## Comenzi de bază
 
 ```powershell
-# Verificare versiune Node.js
-node -v
-
-# După integrarea completă M2:
+# Resetare si populare baza de date (520 produse, 120 comenzi)
 node scripts/seed.js --reset
-node --test tests/*.test.js
+
+# Pornire API (:3000) + Simulator Extern (:4001)
 node src/start-all.js
+
+# Rulare teste automate
+node --test tests/*.test.js
+
 ```
+### Conturi demo (parolă: `demo1234`)
+
+- Client: `client@marketplace.local`
+- Vânzători: `seller1@marketplace.local`, `seller2@marketplace.local`
+- Admin: `admin@marketplace.local`
+
+## Rezultate rapoarte (`[M3]`)
+## Documentație & Fișiere principale
+
+- Plan task-uri: [`PLAN_IMPARTIRE_TASKURI.md`](./PLAN_IMPARTIRE_TASKURI.md)
+- Specificație M1: [`docs/M1-specification.md`](./docs/M1-specification.md)
+- Cod sursă: `src/` (`db/`, `domain/`, `http/`, `services/`, `simulator/`)
+- Teste: `tests/` (`helpers.js`, `rbac-validation.test.js`, `sta-state-machine.test.js`, `ext-resilience.test.js`, `api-e2e-flows.test.js`)
