@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T15:22:27.410Z",
+  "generatedAt": "2026-12-29T20:28:52.171Z",
   "summary": {
     "total": 7,
     "passed": 7,
@@ -10,7 +10,7 @@
       "id": "DATA",
       "name": "Volum seed (520 produse, 120 comenzi)",
       "status": "PASS",
-      "durationMs": 1,
+      "durationMs": 0,
       "details": {
         "products": 520,
         "orders": 120
@@ -20,7 +20,7 @@
       "id": "EXT-429",
       "name": "Recuperare EXT pe flaky_429 + Retry-After",
       "status": "PASS",
-      "durationMs": 169,
+      "durationMs": 167,
       "details": {
         "orderId": 121,
         "attempts": 3
@@ -30,7 +30,7 @@
       "id": "EXT-500",
       "name": "Oprire stricta la 4/4 incercari pe 500 persistent",
       "status": "PASS",
-      "durationMs": 330,
+      "durationMs": 309,
       "details": {
         "orderId": 122,
         "status": "DISPATCH_FAILED",
@@ -41,7 +41,7 @@
       "id": "EXT-TIMEOUT",
       "name": "Recuperare EXT pe flaky_timeout",
       "status": "PASS",
-      "durationMs": 317,
+      "durationMs": 260,
       "details": {
         "orderId": 123,
         "outcomes": [
@@ -54,7 +54,7 @@
       "id": "STA-409",
       "name": "Masina de stari STA (8 stari) + respingere 409",
       "status": "PASS",
-      "durationMs": 51,
+      "durationMs": 45,
       "details": {
         "statesCount": 8,
         "illegalTransitionStatus": 409
@@ -64,7 +64,7 @@
       "id": "STA-EXT-DUP",
       "name": "Deduplicare callback HMAC trimis de 3x",
       "status": "PASS",
-      "durationMs": 128,
+      "durationMs": 118,
       "details": {
         "orderId": 125,
         "receivedCount": 3,
@@ -75,7 +75,7 @@
       "id": "RBAC-403",
       "name": "Control acces RBAC (customer 403 si izolare seller)",
       "status": "PASS",
-      "durationMs": 38,
+      "durationMs": 34,
       "details": {
         "customerAdmin": 403,
         "customerProduct": 403,

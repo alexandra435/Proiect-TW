@@ -1,30 +1,31 @@
 ▶ API E2E Flows (M2 — Maria)
-  ✔ populeaza baza de date cu exact 520 produse si 120 comenzi prin seed (115.9566ms)
-  ✔ filtreaza, cauta, sorteaza si pagineaza catalogul de produse (75.8961ms)
-  ✔ parcurge fluxul complet E2E: publicare produs -> cos -> comanda -> callback duplicate -> DELIVERED (333.0514ms)
-  ✔ aplica politica de anulare: 90% rambursare in CONFIRMED si HTTP 409 dupa SHIPPED (295.2659ms)
-✔ API E2E Flows (M2 — Maria) (822.2405ms)
-✔ EXT: retry pe 429/flaky și oprire strictă la 4 încercări pe 500 persistent -> DISPATCH_FAILED (86.9988ms)
-✔ EXT: recuperare pe flaky_429 și respingere semnătură HMAC invalidă (401) (7.4588ms)
+  ✔ populeaza baza de date cu exact 520 produse si 120 comenzi prin seed (161.388ms)
+  ✔ filtreaza, cauta, sorteaza si pagineaza catalogul de produse (106.0987ms)
+  ✔ parcurge fluxul complet E2E: publicare produs -> cos -> comanda -> callback duplicate -> DELIVERED (394.9539ms)
+  ✔ aplica politica de anulare: 90% rambursare in CONFIRMED si HTTP 409 dupa SHIPPED (276.3906ms)
+  ✔ serveste aplicatia SPA (index.html, styles.css, app.js) (108.3799ms)
+✔ API E2E Flows (M2 — Maria) (1049.9522ms)
+✔ EXT: retry pe 429/flaky și oprire strictă la 4 încercări pe 500 persistent -> DISPATCH_FAILED (96.3806ms)
+✔ EXT: recuperare pe flaky_429 și respingere semnătură HMAC invalidă (401) (16.2827ms)
 ▶ RBAC, Autentificare si Validari (M2)
-  ✔ 401 pentru cereri neautentificate, token JWT invalid/expirat si credentiale gresite (219.049ms)
-  ✔ inregistrare: blocheaza rolul admin (403), respinge email duplicat (409) si permite customer/seller (201) (143.4837ms)
-  ✔ 403 pentru customer pe toate rutele privilegiate de seller si admin (136.5118ms)
-  ✔ izolare intre vanzatori (seller2 vs produs seller1 -> 403) si separare roluri seller/admin (200.3162ms)
-  ✔ validare payload (400) si resurse inexistente (404) (214.193ms)
-  ✔ stoc insuficient (409 INSUFFICIENT_STOCK) si constrangeri DB / rollback atomic de tranzactii (86.5402ms)
-✔ RBAC, Autentificare si Validari (M2) (1278.8006ms)
-✔ STA: tranziții valide și respingere tranziții ilegale (409) (7.38ms)
-✔ STA: Idempotency-Key la creare comandă și anulare idempotentă (100% / 90%) (5.7119ms)
-✔ STA: webhook HMAC + deduplicare callback-uri duplicate (3x) (8.111ms)
-ℹ tests 15
+  ✔ 401 pentru cereri neautentificate, token JWT invalid/expirat si credentiale gresite (213.9485ms)
+  ✔ inregistrare: blocheaza rolul admin (403), respinge email duplicat (409) si permite customer/seller (201) (148.394ms)
+  ✔ 403 pentru customer pe toate rutele privilegiate de seller si admin (109.6981ms)
+  ✔ izolare intre vanzatori (seller2 vs produs seller1 -> 403) si separare roluri seller/admin (183.1302ms)
+  ✔ validare payload (400) si resurse inexistente (404) (189.5279ms)
+  ✔ stoc insuficient (409 INSUFFICIENT_STOCK) si constrangeri DB / rollback atomic de tranzactii (67.2797ms)
+✔ RBAC, Autentificare si Validari (M2) (1262.3058ms)
+✔ STA: tranziții valide și respingere tranziții ilegale (409) (6.6702ms)
+✔ STA: Idempotency-Key la creare comandă și anulare idempotentă (100% / 90%) (6.5209ms)
+✔ STA: webhook HMAC + deduplicare callback-uri duplicate (3x) (6.2085ms)
+ℹ tests 16
 ℹ suites 2
-ℹ pass 15
+ℹ pass 16
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1528.4703
+ℹ duration_ms 1836.8593
 ℹ start of coverage report
 ℹ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ℹ file                          | line % | branch % | funcs % | uncovered lines
@@ -32,7 +33,7 @@
 ℹ scripts                       |        |          |         | 
 ℹ  seed.js                      |  90.60 |    92.42 |  100.00 | 83-90 97-110 333 342-351
 ℹ src                           |        |          |         | 
-ℹ  app.js                       |  71.92 |    63.33 |   66.67 | 37-46 64-68 71-101 140-143 151-152 175 177-180
+ℹ  app.js                       |  84.73 |    60.47 |   88.89 | 37-46 67-68 76-77 82-83 86-92 140-143 151-152 179-180
 ℹ  config.js                    | 100.00 |    14.29 |  100.00 | 
 ℹ  db                           |        |          |         | 
 ℹ   database.js                 |  87.23 |    75.00 |   80.00 | 11-12 17-18 29-30
@@ -53,8 +54,8 @@
 ℹ  simulator                    |        |          |         | 
 ℹ   app.js                      |  80.50 |    49.15 |   78.95 | 34-35 48-50 124-125 128-129 147 149-151 156-160 170-171 188-189 191-192 194-195 209-211 225-232 234-239 241-249 252-255 292-293 306-310
 ℹ tests                         |        |          |         | 
-ℹ  helpers.js                   |  89.55 |    65.96 |   80.00 | 66 87-88 114-115 118-122 168-169 179-182 213-219
+ℹ  helpers.js                   |  90.45 |    70.83 |   80.00 | 66 114-115 118-122 168-169 179-182 213-219
 ℹ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-ℹ all files                     |  85.14 |    67.87 |   87.23 | 
+ℹ all files                     |  85.98 |    67.95 |   88.30 | 
 ℹ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ℹ end of coverage report
