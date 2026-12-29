@@ -249,4 +249,22 @@ describe('API E2E Flows (M2 — Maria)', () => {
     });
     assert.equal(cancelBlockedRes.status, 409);
   });
+
+  it('serveste aplicatia SPA (index.html, styles.css, app.js)', async () => {
+    stack = await startTestStack({ seed: false });
+
+    const htmlRes = await stack.request('/');
+    assert.equal(htmlRes.status, 200);
+    assert.ok(htmlRes.text.includes('id="catalog-grid"'));
+    assert.ok(htmlRes.text.includes('/app.js'));
+
+    const cssRes = await stack.request('/styles.css');
+    assert.equal(cssRes.status, 200);
+
+    const jsRes = await stack.request('/app.js');
+    assert.equal(jsRes.status, 200);
+    assert.ok(jsRes.text.includes('loadCatalog'));
+  });
+
+
 });
