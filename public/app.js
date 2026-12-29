@@ -122,7 +122,7 @@ function setAuth(token, user) {
   const btnLogout = $('btn-logout');
 
   if (user) {
-    label.textContent = `${user.name || user.email} (${user.role})`;
+    label.textContent = `${user.fullName || user.name || user.email} (${user.role})`;
     btnOpen.hidden = true;
     btnLogout.hidden = false;
   } else {
@@ -180,8 +180,8 @@ async function loadCatalog() {
     const query = {
       search: $('filter-search').value.trim(),
       categoryId: $('filter-category').value,
-      minPriceCents: $('filter-min-price').value,
-      maxPriceCents: $('filter-max-price').value,
+      minPrice: $('filter-min-price').value,
+      maxPrice: $('filter-max-price').value,
       inStock: $('filter-in-stock').checked ? 'true' : '',
       sort: $('filter-sort').value,
       page: state.catalogPage,
@@ -245,7 +245,9 @@ async function addToCart(productId) {
     return;
   }
   try {
-    await api('/api/cart/items', { method: 'PUT', body: { productId, quantity: 1 } });
+    const cart = await api('/api/cart');
+    const existing = (cart?.items ?? []).find((it) => (it.productId ?? it.product_id) === productId);
+    await api('/api/cart/items', { method: 'PUT', body: { productId, quantity: (existing?.quantity || 0) + 1 } });
     showToast('Produs adăugat în coș.', 'success');
     await refreshCartBadge();
   } catch (err) {
@@ -293,7 +295,7 @@ async function loadCart() {
       <div class="list-row">
         <div>
           <strong>${escapeHtml(item.name ?? item.productName)}</strong>
-          <div class="muted">${item.quantity} × ${formatMoney(item.unitPriceCents ?? item.price_cents)}</div>
+          <div class="muted">${item.quantity} × ${formatMoney(item.priceCents ?? item.unitPriceCents ?? item.price_cents)}</div>
         </div>
         <button type="button" class="btn btn-ghost" data-remove-cart="${item.productId ?? item.product_id}">
           Șterge
@@ -490,7 +492,7 @@ async function loadAdminLab() {
       $('sim-auto-confirm').checked = Boolean(simCfg.config.autoConfirmCallback);
     }
 
-    const events = simCfg?.events ?? simCfg?.recentEvents ?? [];
+    const events = simCfg?.eventLog ?? simCfg?.events ?? simCfg?.recentEvents ?? [];
     $('simulator-event-log').innerHTML = events.length
       ? `<pre class="code-box">${escapeHtml(JSON.stringify(events.slice(-10), null, 2))}</pre>`
       : '<p class="muted">Niciun eveniment în simulator.</p>';
@@ -556,7 +558,7 @@ function bindEvents() {
           : await api('/api/auth/register', {
               method: 'POST',
               body: {
-                name: $('auth-name').value.trim(),
+                fullName: $('auth-name').value.trim(),
                 role: $('auth-role').value,
                 email,
                 password,
@@ -564,7 +566,7 @@ function bindEvents() {
             });
       setAuth(res.token, res.user);
       $('auth-modal').close();
-      showToast(`Bun venit, ${res.user.name || res.user.email}!`, 'success');
+      showToast(`Bun venit, ${res.user.fullName || res.user.name || res.user.email}!`, 'success');
       await refreshCartBadge();
     } catch (err) {
       showToast(err.message, 'error');
