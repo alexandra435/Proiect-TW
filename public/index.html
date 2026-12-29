@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marketplace &amp; Comenzi — Tema 6 (EXT + STA)</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar__brand">
+        <span class="brand-badge">M3</span>
+        <div>
+          <h1>Marketplace &amp; Comenzi</h1>
+          <p class="muted">Pachete EXT + STA · API :3000 · Simulator :4001</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Ecrane aplicație">
+        <button type="button" class="nav-tab is-active" data-view="catalog">Catalog</button>
+        <button type="button" class="nav-tab" data-view="cart">
+          Coș &amp; Checkout <span id="cart-count-badge" class="pill">0</span>
+        </button>
+        <button type="button" class="nav-tab" data-view="orders">Comenzi &amp; STA</button>
+        <button type="button" class="nav-tab" data-view="seller">Studio Vânzător</button>
+        <button type="button" class="nav-tab" data-view="admin">Lab EXT + STA</button>
+      </nav>
+
+      <div class="topbar__auth">
+        <select id="demo-account-select" aria-label="Comutare rapidă cont demo">
+          <option value="">Cont demo rapid...</option>
+          <option value="client@marketplace.local">Client (customer)</option>
+          <option value="seller1@marketplace.local">Vânzător 1 (seller)</option>
+          <option value="seller2@marketplace.local">Vânzător 2 (seller)</option>
+          <option value="admin@marketplace.local">Admin (admin)</option>
+        </select>
+        <span id="current-user-label" class="user-chip">Neautentificat</span>
+        <button type="button" id="btn-open-auth" class="btn btn-secondary">Login / Register</button>
+        <button type="button" id="btn-logout" class="btn btn-ghost" hidden>Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- 1. Catalog Produse -->
+      <section id="view-catalog" class="view is-active" aria-labelledby="title-catalog">
+        <div class="view-header">
+          <div>
+            <h2 id="title-catalog">Catalog Produse</h2>
+            <p class="muted">Căutare, filtrare, paginare și adăugare în coș.</p>
+          </div>
+          <div id="catalog-summary" class="muted">Se încarcă...</div>
+        </div>
+
+        <form id="catalog-filters" class="card filter-grid">
+          <input id="filter-search" type="search" placeholder="Caută după nume sau SKU..." />
+          <select id="filter-category" aria-label="Categorie">
+            <option value="">Toate categoriile</option>
+          </select>
+          <input id="filter-min-price" type="number" min="0" placeholder="Preț min (bani)" />
+          <input id="filter-max-price" type="number" min="0" placeholder="Preț max (bani)" />
+          <label class="checkbox-inline">
+            <input id="filter-in-stock" type="checkbox" /> Doar în stoc
+          </label>
+          <select id="filter-sort" aria-label="Sortare">
+            <option value="newest">Cele mai noi</option>
+            <option value="price_asc">Preț crescător</option>
+            <option value="price_desc">Preț descrescător</option>
+            <option value="name_asc">Nume A-Z</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Filtrează</button>
+        </form>
+
+        <div id="catalog-grid" class="product-grid"></div>
+
+        <div class="pagination-bar">
+          <button type="button" id="btn-prev-page" class="btn btn-secondary">Anterior</button>
+          <span id="catalog-page-info">Pagina 1</span>
+          <button type="button" id="btn-next-page" class="btn btn-secondary">Următor</button>
+        </div>
+      </section>
+
+      <!-- 2. Coș & Checkout -->
+      <section id="view-cart" class="view" aria-labelledby="title-cart">
+        <div class="view-header">
+          <div>
+            <h2 id="title-cart">Coș &amp; Checkout</h2>
+            <p class="muted">Rezervare atomică de stoc și idempotență prin <code>Idempotency-Key</code>.</p>
+          </div>
+          <button type="button" id="btn-clear-cart" class="btn btn-ghost">Golește coșul</button>
+        </div>
+
+        <div class="split-grid">
+          <div class="card">
+            <h3>Produse în coș</h3>
+            <div id="cart-items-list"></div>
+            <div class="cart-total-row">
+              <strong>Total estimat:</strong>
+              <strong id="cart-total-label">0.00 RON</strong>
+            </div>
+          </div>
+
+          <form id="checkout-form" class="card stack">
+            <h3>Plasare comandă</h3>
+            <label>
+              Adresă de livrare
+              <textarea id="checkout-address" rows="3" required placeholder="Str. Exemplu 12, București"></textarea>
+            </label>
+            <label>
+              Idempotency-Key
+              <div class="inline-group">
+                <input id="checkout-idempotency-key" type="text" required />
+                <button type="button" id="btn-gen-idem-key" class="btn btn-secondary">Generează</button>
+              </div>
+            </label>
+            <label class="checkbox-inline">
+              <input id="checkout-auto-dispatch" type="checkbox" checked />
+              Trimite automat către furnizorul extern (EXT)
+            </label>
+            <button type="submit" class="btn btn-primary">Plasează comanda</button>
+            <pre id="checkout-result" class="code-box" hidden></pre>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. Comenzi & Inspector STA -->
+      <section id="view-orders" class="view" aria-labelledby="title-orders">
+        <div class="view-header">
+          <div>
+            <h2 id="title-orders">Comenzi &amp; Inspector STA</h2>
+            <p class="muted">Pipeline 8 stări, audit tranziții, încercări EXT, callback-uri și rambursări simulate.</p>
+          </div>
+          <div class="inline-group">
+            <select id="orders-status-filter" aria-label="Filtrează după stare">
+              <option value="">Toate stările</option>
+              <option value="CREATED">CREATED</option>
+              <option value="STOCK_RESERVED">STOCK_RESERVED</option>
+              <option value="DISPATCH_PENDING">DISPATCH_PENDING</option>
+              <option value="DISPATCH_FAILED">DISPATCH_FAILED</option>
+              <option value="CONFIRMED">CONFIRMED</option>
+              <option value="SHIPPED">SHIPPED</option>
+              <option value="DELIVERED">DELIVERED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+            <button type="button" id="btn-refresh-orders" class="btn btn-secondary">Reîmprospătează</button>
+          </div>
+        </div>
+
+        <div class="split-grid orders-layout">
+          <div class="card">
+            <h3>Lista comenzilor</h3>
+            <div id="orders-list"></div>
+          </div>
+
+          <div id="order-inspector" class="card stack">
+            <h3>Inspector comandă</h3>
+            <p class="muted">Selectează o comandă pentru a vedea starea, acțiunile și jurnalele.</p>
+
+            <div id="sta-pipeline" class="pipeline"></div>
+
+            <div id="order-actions" class="actions-row">
+              <button type="button" id="btn-dispatch-order" class="btn btn-primary">Dispatch EXT</button>
+              <button type="button" id="btn-cancel-order" class="btn btn-danger">Anulează comanda</button>
+              <button type="button" id="btn-test-illegal-transition" class="btn btn-warn">
+                Testează tranziție ilegală → DELIVERED (HTTP 409)
+              </button>
+            </div>
+
+            <div id="order-refund-box" class="callout" hidden></div>
+
+            <h4>Tranziții (<code>order_transitions</code>)</h4>
+            <div id="order-transitions-table"></div>
+
+            <h4>Încercări externe (<code>external_attempts</code>)</h4>
+            <div id="order-attempts-table"></div>
+
+            <h4>Webhook-uri procesate (<code>processed_callbacks</code>)</h4>
+            <div id="order-callbacks-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Studio Vânzător -->
+      <section id="view-seller" class="view" aria-labelledby="title-seller">
+        <div class="view-header">
+          <div>
+            <h2 id="title-seller">Studio Vânzător</h2>
+            <p class="muted">Publicare / editare produse și verificare izolare RBAC (<code>HTTP 403</code>).</p>
+          </div>
+          <button type="button" id="btn-test-rbac-403" class="btn btn-warn">
+            Testează acțiune interzisă (HTTP 403)
+          </button>
+        </div>
+
+        <div class="split-grid">
+          <form id="seller-product-form" class="card stack">
+            <h3 id="seller-form-title">Adaugă produs nou</h3>
+            <input id="seller-product-id" type="hidden" />
+            <label>Nume produs <input id="seller-name" type="text" required /></label>
+            <label>SKU <input id="seller-sku" type="text" required /></label>
+            <label>Categorie <select id="seller-category" required></select></label>
+            <label>Preț (bani / cents) <input id="seller-price" type="number" min="1" required /></label>
+            <label>Stoc <input id="seller-stock" type="number" min="0" required /></label>
+            <label>Descriere <textarea id="seller-description" rows="3"></textarea></label>
+            <div class="inline-group">
+              <button type="submit" class="btn btn-primary">Salvează produsul</button>
+              <button type="button" id="btn-reset-seller-form" class="btn btn-ghost">Resetează</button>
+            </div>
+          </form>
+
+          <div class="card">
+            <h3>Produsele mele</h3>
+            <div id="seller-products-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Lab EXT + STA (Admin) -->
+      <section id="view-admin" class="view" aria-labelledby="title-admin">
+        <div class="view-header">
+          <div>
+            <h2 id="title-admin">Lab EXT + STA (Admin)</h2>
+            <p class="muted">KPI-uri, injecție fault-uri în simulator (:4001), reset Circuit Breaker și callback-uri duplicate.</p>
+          </div>
+          <button type="button" id="btn-reset-circuit" class="btn btn-secondary">Reset Circuit Breaker</button>
+        </div>
+
+        <div id="admin-kpis" class="kpi-grid"></div>
+
+        <div class="split-grid">
+          <form id="simulator-config-form" class="card stack">
+            <h3>Configurare Simulator (:4001)</h3>
+            <label>
+              Fault Mode
+              <select id="sim-fault-mode">
+                <option value="none">none</option>
+                <option value="429">429</option>
+                <option value="500">500</option>
+                <option value="timeout">timeout</option>
+                <option value="flaky_429">flaky_429</option>
+                <option value="flaky_500">flaky_500</option>
+                <option value="flaky_timeout">flaky_timeout</option>
+              </select>
+            </label>
+            <label>Fail First N <input id="sim-fail-first-n" type="number" min="0" value="1" /></label>
+            <label>Retry-After (sec) <input id="sim-retry-after" type="number" min="0" value="1" /></label>
+            <label>Timeout Delay (ms) <input id="sim-timeout-delay" type="number" min="0" value="1500" /></label>
+            <label>Duplicate Callback Count (1..5) <input id="sim-dup-count" type="number" min="1" max="5" value="3" /></label>
+            <label class="checkbox-inline">
+              <input id="sim-auto-confirm" type="checkbox" checked /> Auto-confirm callback
+            </label>
+            <button type="submit" class="btn btn-primary">Aplică configurația</button>
+          </form>
+
+          <form id="manual-callback-form" class="card stack">
+            <h3>Consolă Callback-uri Duplicate</h3>
+            <label>Order ID <input id="cb-order-id" type="number" min="1" required /></label>
+            <label>Event ID <input id="cb-event-id" type="text" required placeholder="evt-demo-1" /></label>
+            <label>
+              Event Type
+              <select id="cb-event-type">
+                <option value="SUPPLIER_CONFIRMED">SUPPLIER_CONFIRMED</option>
+                <option value="ORDER_SHIPPED">ORDER_SHIPPED</option>
+                <option value="ORDER_DELIVERED">ORDER_DELIVERED</option>
+              </select>
+            </label>
+            <label>Tracking Code <input id="cb-tracking-code" type="text" placeholder="AWB-DEMO" /></label>
+            <label>Număr copii (1..5) <input id="cb-repeat-count" type="number" min="1" max="5" value="3" /></label>
+            <button type="submit" class="btn btn-primary">Trimite callback-uri</button>
+            <pre id="cb-result" class="code-box" hidden></pre>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Jurnal evenimente simulator</h3>
+          <div id="simulator-event-log"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal Login / Register -->
+    <dialog id="auth-modal" class="modal">
+      <form id="auth-form" method="dialog" class="stack">
+        <div class="modal__header">
+          <h3 id="auth-modal-title">Autentificare</h3>
+          <button type="button" id="btn-close-auth" class="btn btn-ghost">✕</button>
+        </div>
+        <div class="inline-group">
+          <button type="button" id="tab-login" class="btn btn-secondary is-active">Login</button>
+          <button type="button" id="tab-register" class="btn btn-ghost">Register</button>
+        </div>
+        <label id="register-name-field" hidden>
+          Nume complet <input id="auth-name" type="text" />
+        </label>
+        <label id="register-role-field" hidden>
+          Rol
+          <select id="auth-role">
+            <option value="customer">customer</option>
+            <option value="seller">seller</option>
+          </select>
+        </label>
+        <label>Email <input id="auth-email" type="email" required /></label>
+        <label>Parolă <input id="auth-password" type="password" required /></label>
+        <button type="submit" class="btn btn-primary">Continuă</button>
+      </form>
+    </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
